@@ -1,6 +1,7 @@
 #include "loader_menu.h"
 #include "display.h"
 #include "buttons.h"
+#include <string.h>
 #include "leds.h"
 #include "wifi_config.h"
 #include "nvs_flash.h"

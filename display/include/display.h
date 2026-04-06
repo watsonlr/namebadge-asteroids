@@ -159,6 +159,39 @@ void display_draw_bitmap(int x, int y, int w, int h, const uint16_t *pixels);
 void display_draw_row_raw(int x, int y, int w, const uint16_t *pixels);
 
 /**
+ * @brief Prepare a full-screen sequential pixel stream.
+ *
+ * Sets the ILI9341 address window to the full screen (0,0)-(319,239) and
+ * issues the RAMWR command.  Immediately follow with exactly DISPLAY_H calls
+ * to display_frame_row(), one per scan-line from y=0 to y=DISPLAY_H-1.
+ * No other display_* functions may be called between begin and the last row.
+ */
+void display_frame_begin(void);
+
+/**
+ * @brief Send one scan-line during a frame stream.
+ *
+ * @param host_order_pixels  Array of DISPLAY_W RGB565 values in host byte
+ *                           order, logical left-to-right pixel order (x=0
+ *                           first).  The function handles x-axis reversal
+ *                           and big-endian wire conversion internally.
+ *
+ * Must only be called after display_frame_begin() and before the stream is
+ * complete.  Call once for every y row, 0 through DISPLAY_H-1.
+ */
+void display_frame_row(const uint16_t *host_order_pixels);
+
+/**
+ * @brief Copy an 8-byte glyph from the built-in 8×8 monospace font.
+ *
+ * @param c         ASCII character (0x20–0x7F; anything outside maps to '?').
+ * @param glyph_out Caller-provided 8-byte array.  glyph_out[row] is one
+ *                  horizontal pixel row of the character; bit 0 is the
+ *                  leftmost pixel.
+ */
+void display_get_glyph(char c, uint8_t glyph_out[8]);
+
+/**
  * @brief Encode @p text as a QR code and draw it centred at (@p cx, @p cy).
  *
  * @param cx          Centre x (pixels).

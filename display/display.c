@@ -685,3 +685,34 @@ bool display_draw_qr(int cx, int cy, const char *text,
 #undef SEND_ROW
     return true;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+ * Frame-streaming API — full-screen sequential pixel push
+ * ═══════════════════════════════════════════════════════════════════ */
+
+/* Wire-format row buffer shared by display_frame_row().
+ * Must be in DRAM (not PSRAM) for SPI DMA access. */
+static uint8_t s_frame_row_wire[DISPLAY_W * 2];
+
+void display_frame_begin(void)
+{
+    set_window(0, 0, DISPLAY_W - 1, DISPLAY_H - 1);
+}
+
+void display_frame_row(const uint16_t *pixels)
+{
+    /* Reverse x-order (MADCTL MX=1 mirrors horizontally) and convert each
+     * pixel from host-endian to ILI9341 big-endian wire format. */
+    for (int x = 0; x < DISPLAY_W; x++) {
+        uint16_t c = pixels[DISPLAY_W - 1 - x];
+        s_frame_row_wire[x * 2]     = (uint8_t)(c >> 8);
+        s_frame_row_wire[x * 2 + 1] = (uint8_t)(c & 0xFF);
+    }
+    write_pixels(s_frame_row_wire, DISPLAY_W * 2);
+}
+
+void display_get_glyph(char c, uint8_t glyph_out[8])
+{
+    if ((uint8_t)c < 0x20u || (uint8_t)c > 0x7Fu) c = '?';
+    memcpy(glyph_out, s_font8x8[(uint8_t)(c - 0x20u)], 8);
+}

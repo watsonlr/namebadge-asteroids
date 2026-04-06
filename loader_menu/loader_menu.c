@@ -6,6 +6,7 @@
 #include "portal_mode.h"
 #include "ota_manager.h"
 #include "wifi_config.h"
+#include "asteroids.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "nvs_flash.h"
@@ -36,7 +37,7 @@
 #define HEADER_Y      0
 #define HEADER_H     30
 #define ITEMS_START  32          /* first pixel below header            */
-#define ITEM_H       30          /* 6 × 30 = 180 px                     */
+#define ITEM_H       25          /* 7 × 25 = 175 px                     */
 #define FOOTER_Y    212
 #define FOOTER_H     28
 
@@ -44,8 +45,10 @@
 #define ITEM_CHAR_W     (DISPLAY_FONT_W * ITEM_TEXT_SCALE)
 #define ITEM_ARROW_X     8
 #define ITEM_TEXT_X     32
+/* Vertical offset of 16px text inside each item row (centred). */
+#define ITEM_TEXT_Y_OFF  ((ITEM_H - DISPLAY_FONT_H * ITEM_TEXT_SCALE) / 2)
 
-#define NUM_ITEMS     6
+#define NUM_ITEMS     7
 #define VISIBLE_APPS  4          /* max app rows visible at once        */
 
 /* ── Main menu labels ──────────────────────────────────────────────── */
@@ -56,6 +59,7 @@ static const char *ITEM_LABELS[NUM_ITEMS] = {
     "Full Factory Reset",
     "ESP-IDF Program",
     "Arduino Program",
+    "Play Asteroids",
 };
 
 static const char *item_label(int idx)
@@ -103,13 +107,13 @@ static void draw_item(int idx, bool selected)
         /* 3 px yellow border top and bottom for extra visibility */
         display_fill_rect(0, y,                  DISPLAY_W, 3, COLOR_YELLOW);
         display_fill_rect(0, y + ITEM_H - 3,     DISPLAY_W, 3, COLOR_YELLOW);
-        display_draw_string(ITEM_ARROW_X, y + 7, ">",
+        display_draw_string(ITEM_ARROW_X, y + ITEM_TEXT_Y_OFF, ">",
                             COLOR_YELLOW, bg, ITEM_TEXT_SCALE);
     }
 
     char buf[32];
     snprintf(buf, sizeof(buf), "%s", item_label(idx));
-    display_draw_string(ITEM_TEXT_X, y + 7, buf, fg, bg, ITEM_TEXT_SCALE);
+    display_draw_string(ITEM_TEXT_X, y + ITEM_TEXT_Y_OFF, buf, fg, bg, ITEM_TEXT_SCALE);
 }
 
 static void draw_menu(int selected)
@@ -557,6 +561,7 @@ void loader_menu_run(void)
             case 3:  action_reset_board_factory(); break;
             case 4:  action_usb_program();         break;
             case 5:  action_arduino_program();     break;
+            case 6:  asteroids_run();              break;
             default: break;
             }
             display_fill(DISPLAY_COLOR_BLACK);
