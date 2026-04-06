@@ -1,0 +1,9 @@
+[
+  {
+    "hw_version": 4,
+    "loader_version": 0,
+    "binary_url": "https://TODO/bootloader_downloads/ebadge_app_v4.0.bin",
+    "size": 1139376,
+    "sha256": "e7362c8341e467a03a140423aa1078ea8210debebc032a8885e3d3edfe10c46d"
+  }
+]
